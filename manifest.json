@@ -1,1 +1,1 @@
-{"name": "رفيق القرآن", "short_name": "رفيق القرآن", "start_url": "./", "display": "standalone", "background_color": "#1b4332", "theme_color": "#1b4332", "icons": [{"src": "https://flaticon.com", "sizes": "512x512", "type": "image/png"}]}
+{"name":"رفيق القرآن","short_name":"رفيق القرآن","description":"تطبيق رفيق القرآن لقراءة القرآن الكريم كاملا مع التفسير والتلاوة الصوتية","start_url":"./","display":"standalone","background_color":"#1b4332","theme_color":"#1b4332","icons":[{"src":"https://githubusercontent.com","sizes":"72x72","type":"image/png"}]}
