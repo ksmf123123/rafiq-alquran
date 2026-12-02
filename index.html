@@ -5,20 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>رفيق القرآن</title>
 <style>
-@import url("ht"+"tps://://googleapis.com");
 :root{--p:#1b4332;--s:#2d6a4f;--g:#d4a373;--bg:#f8f9fa;--c:#fff;--t:#1f2937;--a:#111827;--b:#e5e7eb}
 body.dark{--bg:#111827;--c:#1f2937;--t:#f3f4f6;--a:#f9fafb;--b:#374151}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Tajawal",sans-serif;background:var(--bg);color:var(--t);padding-bottom:40px}
+body{font-family:sans-serif;background:var(--bg);color:var(--t);padding-bottom:40px}
 header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:16px 20px;border-bottom:4px solid var(--g);position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center}
-.btn{background:var(--p);color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:.9rem}
+.btn{background:var(--p);color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:.9rem}
 .container{max-width:800px;margin:20px auto;padding:0 15px}
-.search{width:100%;padding:14px;border:2px solid var(--b);background:var(--c);color:var(--t);border-radius:12px;font-size:1rem;margin-bottom:18px;font-family:inherit}
+.search{width:100%;padding:14px;border:2px solid var(--b);background:var(--c);color:var(--t);border-radius:12px;font-size:1rem;margin-bottom:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.card{background:var(--c);padding:15px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-right:4px solid var(--s);box-shadow:0 2px 5px rgba(0,0,0,.05)}
+.card{background:var(--c);padding:15px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-right:4px solid var(--s)}
 .num{background:#e8f5e9;color:var(--p);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold}
 .qbox{background:var(--c);padding:22px 18px;border-radius:16px;line-height:2.8;text-align:justify}
-.ayah{font-family:"Amiri Quran",serif;font-size:1.65rem;color:var(--a);cursor:pointer;padding:2px 4px;border-radius:6px}
+.ayah{font-size:1.65rem;color:var(--a);cursor:pointer;padding:2px 4px;border-radius:6px}
 .ayah:hover{background:rgba(212,163,115,.25)}
 .anum{color:var(--g);font-size:1.2rem;margin:0 4px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;align-items:center;justify-content:center;padding:20px}
@@ -45,16 +44,16 @@ header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:1
 </div>
 <div style="background:var(--c);padding:12px;border-radius:12px;margin-bottom:12px">
 <select id="rec" style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;background:var(--bg);color:var(--t)" onchange="setAudio()">
-<option value="afs">مشاري العفاسي</option>
-<option value="husr">محمود خليل الحصري</option>
-<option value="minsh">محمد صديق المنشاوي</option>
+<option value="server8.mp3quran.net/afs/">مشاري العفاسي</option>
+<option value="server13.mp3quran.net/husr/">محمود خليل الحصري</option>
+<option value="server10.mp3quran.net/minsh/">محمد صديق المنشاوي</option>
 </select>
 <audio id="aud" controls style="width:100%;height:36px"></audio>
 </div>
 <p style="text-align:center;font-size:.85rem;color:var(--s);margin-bottom:10px">💡 اضغط على أي آية لعرض التفسير الميسر</p>
 <div class="qbox">
 <h2 id="stitle" style="text-align:center;color:var(--s);margin-bottom:15px"></h2>
-<div id="bism" style="font-family:'Amiri Quran',serif;text-align:center;font-size:1.7rem;color:var(--s);margin-bottom:15px">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
+<div id="bism" style="text-align:center;font-size:1.7rem;color:var(--s);margin-bottom:15px">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
 <div id="ayahs"></div>
 </div>
 </div>
@@ -62,7 +61,7 @@ header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:1
 <div id="mod" class="modal" onclick="if(event.target===this)this.style.display='none'">
 <div class="mcard">
 <h3 style="color:var(--g);margin-bottom:10px">📖 التفسير الميسر</h3>
-<div id="mayah" style="font-family:'Amiri Quran',serif;font-size:1.35rem;color:var(--s);margin-bottom:12px;border-bottom:1px solid var(--b);padding-bottom:10px"></div>
+<div id="mayah" style="font-size:1.35rem;color:var(--s);margin-bottom:12px;border-bottom:1px solid var(--b);padding-bottom:10px"></div>
 <div id="mtaf" style="line-height:1.8;margin-bottom:15px"></div>
 <button class="btn" style="width:100%" onclick="document.getElementById('mod').style.display='none'">إغلاق</button>
 </div>
@@ -70,10 +69,9 @@ header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:1
 <script>
 const S=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
 let uData=null,tData=null,cur=1,fs=1.65;
-const srv={afs:"server8.mp3quran.net/afs/",husr:"server13.mp3quran.net/husr/",minsh:"server10.mp3quran.net/minsh/"};
 if(localStorage.dark==="1"){document.body.classList.add("dark");document.getElementById("tbtn").innerText="☀️ نهاري"}
-function draw(arr){document.getElementById("list").innerHTML=arr.map(x=>`<div class="card" onclick="openS(${x.i})"><div style="display:flex;align-items:center;gap:12px"><div class="num">${x.i}</div><b>سورة ${x.n}</b></div><span style="color:var(--g)">اقرأ ←</span></div>`).join("")}
 const all=S.map((n,i)=>({i:i+1,n}));
+function draw(arr){document.getElementById("list").innerHTML=arr.map(x=>`<div class="card" onclick="openS(${x.i})"><div style="display:flex;align-items:center;gap:12px"><div class="num">${x.i}</div><b>سورة ${x.n}</b></div><span style="color:var(--g)">اقرأ ←</span></div>`).join("")}
 function filter(v){draw(all.filter(x=>x.n.includes(v.trim())))}
 async function openS(id){
 cur=id;document.getElementById("home").style.display="none";document.getElementById("reader").style.display="block";
@@ -90,7 +88,7 @@ document.getElementById("mtaf").innerText="جاري جلب التفسير...";do
 if(!tData){const r=await fetch("./tafsir.json");const j=await r.json();tData={};j.tafsirs.forEach(x=>tData[x.verse_key]=x.text)}
 document.getElementById("mtaf").innerHTML=tData[s+":"+a]||"التفسير غير متوفر";
 }
-function setAudio(){const k=document.getElementById("rec").value;document.getElementById("aud").src="ht"+"tps://"+srv[k]+String(cur).padStart(3,"0")+".mp3"}
+function setAudio(){const k=document.getElementById("rec").value;document.getElementById("aud").src="ht"+"tps://"+k+String(cur).padStart(3,"0")+".mp3"}
 function fsize(d){fs=Math.max(1.2,Math.min(2.8,fs+d*0.1));document.querySelectorAll(".ayah").forEach(e=>e.style.fontSize=fs+"rem")}
 function toggleDark(){const d=document.body.classList.toggle("dark");localStorage.dark=d?"1":"0";document.getElementById("tbtn").innerText=d?"☀️ نهاري":"🌙 ليلي"}
 function saveBm(){localStorage.bm=cur;alert("تم حفظ العلامة عند سورة "+S[cur-1])}
