@@ -79,14 +79,14 @@ document.getElementById("stitle").innerText="سورة "+S[id-1];
 document.getElementById("bism").style.display=(id===1||id===9)?"none":"block";
 setAudio();window.scrollTo(0,0);
 const box=document.getElementById("ayahs");box.innerHTML="جاري التحميل...";
-if(!uData){const r=await fetch("./uthmani.json");const j=await r.json();uData={};j.verses.forEach(v=>{const[s,a]=v.verse_key.split(":").map(Number);if(!uData[s])uData[s]=[];uData[s].push({a,t:v.text_uthmani})})}
+if(!uData){const r=await fetch("./uthmani.json");const j=await r.json();uData={};j.verses.forEach((v,idx)=>{const[s,a]=v.verse_key.split(":").map(Number);if(!uData[s])uData[s]=[];uData[s].push({a,t:v.text_uthmani,idx:idx,vid:v.id})})}
 box.innerHTML=(uData[id]||[]).map(v=>`<span class="ayah" style="font-size:${fs}rem" onclick="taf(${id},${v.a})">${v.t} <span class="anum">﴿${v.a}﴾</span></span> `).join("");
 }
 async function taf(s,a){
 const v=uData[s].find(x=>x.a===a);document.getElementById("mayah").innerText=v.t+" ﴿"+a+"﴾";
 document.getElementById("mtaf").innerText="جاري جلب التفسير...";document.getElementById("mod").style.display="flex";
-if(!tData){const r=await fetch("./tafsir.json");const j=await r.json();tData={};j.tafsirs.forEach(x=>tData[x.verse_key]=x.text)}
-document.getElementById("mtaf").innerHTML=tData[s+":"+a]||"التفسير غير متوفر";
+if(!tData){const r=await fetch("./tafsir.json");const j=await r.json();tData={};j.tafsirs.forEach((x,idx)=>{if(x.verse_key)tData[x.verse_key]=x.text;if(x.verse_id)tData["id_"+x.verse_id]=x.text;tData["idx_"+idx]=x.text})}
+document.getElementById("mtaf").innerHTML=tData[s+":"+a]||tData["id_"+v.vid]||tData["idx_"+v.idx]||"التفسير غير متوفر";
 }
 function setAudio(){const k=document.getElementById("rec").value;document.getElementById("aud").src="ht"+"tps://"+k+String(cur).padStart(3,"0")+".mp3"}
 function fsize(d){fs=Math.max(1.2,Math.min(2.8,fs+d*0.1));document.querySelectorAll(".ayah").forEach(e=>e.style.fontSize=fs+"rem")}
