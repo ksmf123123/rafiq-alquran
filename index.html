@@ -62,13 +62,13 @@ header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:1
 <div class="mcard">
 <h3 style="color:var(--g);margin-bottom:10px">📖 التفسير الميسر</h3>
 <div id="mayah" style="font-size:1.35rem;color:var(--s);margin-bottom:12px;border-bottom:1px solid var(--b);padding-bottom:10px"></div>
-<div id="mtaf" style="line-height:1.8;margin-bottom:15px"></div>
+<div id="mtaf" style="line-height:1.9;font-size:1.05rem;margin-bottom:15px"></div>
 <button class="btn" style="width:100%" onclick="document.getElementById('mod').style.display='none'">إغلاق</button>
 </div>
 </div>
 <script>
 const S=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
-let uData=null,tData=null,cur=1,fs=1.65;
+let uData=null,tCache={},cur=1,fs=1.65;
 if(localStorage.dark==="1"){document.body.classList.add("dark");document.getElementById("tbtn").innerText="☀️ نهاري"}
 const all=S.map((n,i)=>({i:i+1,n}));
 function draw(arr){document.getElementById("list").innerHTML=arr.map(x=>`<div class="card" onclick="openS(${x.i})"><div style="display:flex;align-items:center;gap:12px"><div class="num">${x.i}</div><b>سورة ${x.n}</b></div><span style="color:var(--g)">اقرأ ←</span></div>`).join("")}
@@ -79,14 +79,21 @@ document.getElementById("stitle").innerText="سورة "+S[id-1];
 document.getElementById("bism").style.display=(id===1||id===9)?"none":"block";
 setAudio();window.scrollTo(0,0);
 const box=document.getElementById("ayahs");box.innerHTML="جاري التحميل...";
-if(!uData){const r=await fetch("./uthmani.json");const j=await r.json();uData={};j.verses.forEach((v,idx)=>{const[s,a]=v.verse_key.split(":").map(Number);if(!uData[s])uData[s]=[];uData[s].push({a,t:v.text_uthmani,idx:idx,vid:v.id})})}
+if(!uData){const r=await fetch("./uthmani.json");const j=await r.json();uData={};j.verses.forEach(v=>{const[s,a]=v.verse_key.split(":").map(Number);if(!uData[s])uData[s]=[];uData[s].push({a,t:v.text_uthmani})})}
 box.innerHTML=(uData[id]||[]).map(v=>`<span class="ayah" style="font-size:${fs}rem" onclick="taf(${id},${v.a})">${v.t} <span class="anum">﴿${v.a}﴾</span></span> `).join("");
 }
 async function taf(s,a){
-const v=uData[s].find(x=>x.a===a);document.getElementById("mayah").innerText=v.t+" ﴿"+a+"﴾";
-document.getElementById("mtaf").innerText="جاري جلب التفسير...";document.getElementById("mod").style.display="flex";
-if(!tData){const r=await fetch("./tafsir.json");const j=await r.json();tData={};j.tafsirs.forEach((x,idx)=>{if(x.verse_key)tData[x.verse_key]=x.text;if(x.verse_id)tData["id_"+x.verse_id]=x.text;tData["idx_"+idx]=x.text})}
-document.getElementById("mtaf").innerHTML=tData[s+":"+a]||tData["id_"+v.vid]||tData["idx_"+v.idx]||"التفسير غير متوفر";
+const v=uData[s].find(x=>x.a===a);const key=s+":"+a;
+document.getElementById("mayah").innerText=v.t+" ﴿"+a+"﴾";
+document.getElementById("mtaf").innerText="جاري جلب التفسير الميسر...";
+document.getElementById("mod").style.display="flex";
+if(tCache[key]){document.getElementById("mtaf").innerText=tCache[key];return;}
+try{
+const r=await fetch("ht"+"tps://api.alquran.cloud/v1/ayah/"+key+"/ar.muyassar");
+const j=await r.json();
+tCache[key]=(j&&j.data&&j.data.text)?j.data.text:"تعذر جلب التفسير.";
+document.getElementById("mtaf").innerText=tCache[key];
+}catch(e){document.getElementById("mtaf").innerText="يرجى التحقق من اتصال الإنترنت.";}
 }
 function setAudio(){const k=document.getElementById("rec").value;document.getElementById("aud").src="ht"+"tps://"+k+String(cur).padStart(3,"0")+".mp3"}
 function fsize(d){fs=Math.max(1.2,Math.min(2.8,fs+d*0.1));document.querySelectorAll(".ayah").forEach(e=>e.style.fontSize=fs+"rem")}
