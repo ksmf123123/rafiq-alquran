@@ -117,7 +117,7 @@
 <div class="container">
     <div id="home-view">
         <input type="text" id="search-input" class="search-box" placeholder="ابحث عن اسم السورة (مثال: البقرة، الكهف، يس)...">
-        <div id="loading" class="loading">جاري تحميل المصحف الشريف كاملاً...</div>
+        <div id="loading" class="loading">جاري الاتصال بالمصحف الشريف...</div>
         <div id="surah-list" class="surah-grid"></div>
     </div>
 
@@ -134,43 +134,79 @@
 <script>
     let chaptersList = [];
     let versesData = {};
+    let mode = 'split'; // 'split' or 'unified'
 
     async function initApp() {
+        const statusEl = document.getElementById('loading');
+        
+        // المحاولة 1: مستودع risan على GitHub (الفرع الصحيح master)
         try {
-            // جلب المصحف الشريف كاملاً مباشرة من خادم GitHub المفتوح على شبكتك
-            const baseUrl = 'https://githubusercontent.com';
-            const [chaptersRes, versesRes] = await Promise.all([
-                fetch(`${baseUrl}/chapters.json`),
-                fetch(`${baseUrl}/simple-clean.json`)
+            statusEl.innerText = 'جاري جلب المصحف الشريف (المصدر 1)...';
+            const base = 'https://githubusercontent.com';
+            const [cRes, vRes] = await Promise.all([
+                fetch(`${base}/chapters.json`),
+                fetch(`${base}/simple-clean.json`)
             ]);
+            if (cRes.ok && vRes.ok) {
+                const cJson = await cRes.json();
+                const vJson = await vRes.json();
+                chaptersList = cJson.chapters || cJson;
+                versesData = vJson.quran || vJson;
+                mode = 'split';
+                statusEl.style.display = 'none';
+                renderSurahs(chaptersList);
+                return;
+            }
+        } catch (e) {}
 
-            const chaptersJson = await chaptersRes.json();
-            const versesJson = await versesRes.json();
+        // المحاولة 2: ملف المصحف المدمج من GitHub
+        try {
+            statusEl.innerText = 'جاري جلب المصحف الشريف (المصدر 2)...';
+            const res = await fetch('https://githubusercontent.com');
+            if (res.ok) {
+                const data = await res.json();
+                chaptersList = data;
+                mode = 'unified';
+                statusEl.style.display = 'none';
+                renderSurahs(chaptersList);
+                return;
+            }
+        } catch (e) {}
 
-            chaptersList = chaptersJson.chapters ? chaptersJson.chapters : chaptersJson;
-            versesData = versesJson.quran ? versesJson.quran : versesJson;
+        // المحاولة 3: شبكة Statically المسرّعة لـ GitHub
+        try {
+            statusEl.innerText = 'جاري جلب المصحف الشريف (المصدر 3)...';
+            const res = await fetch('https://statically.io');
+            if (res.ok) {
+                chaptersList = await res.json();
+                mode = 'unified';
+                statusEl.style.display = 'none';
+                renderSurahs(chaptersList);
+                return;
+            }
+        } catch (e) {}
 
-            document.getElementById('loading').style.display = 'none';
-            renderSurahs(chaptersList);
-        } catch (error) {
-            document.getElementById('loading').innerText = 'تعذر التحميل. يرجى التحقق من الاتصال وتحديث الصفحة.';
-        }
+        statusEl.innerHTML = 'تعذر الاتصال بخوادم القرآن.<br><button onclick="initApp()" style="margin-top:15px;padding:10px 20px;background:#1b4332;color:white;border:none;border-radius:8px;">إعادة المحاولة</button>';
     }
 
     function renderSurahs(surahs) {
         const list = document.getElementById('surah-list');
         list.innerHTML = '';
         surahs.forEach(surah => {
-            const type = surah.type === 'meccan' ? 'مكية' : 'مدنية';
+            const id = surah.id || surah.number;
+            const name = surah.name || surah.name_arabic;
+            const type = (surah.type === 'meccan' || surah.revelationType === 'Meccan') ? 'مكية' : 'مدنية';
+            const count = surah.total_verses || surah.verses?.length || '';
+            
             const card = document.createElement('div');
             card.className = 'surah-card';
             card.onclick = () => openSurah(surah);
             card.innerHTML = `
                 <div class="surah-info">
-                    <div class="surah-num">${surah.id}</div>
+                    <div class="surah-num">${id}</div>
                     <div>
-                        <div class="surah-name">سورة ${surah.name}</div>
-                        <div class="surah-meta">${type} • ${surah.total_verses} آية</div>
+                        <div class="surah-name">سورة ${name}</div>
+                        <div class="surah-meta">${type} ${count ? '• ' + count + ' آية' : ''}</div>
                     </div>
                 </div>
                 <span style="color:var(--gold); font-weight:bold;">اقرأ ←</span>
@@ -181,23 +217,28 @@
 
     document.getElementById('search-input').addEventListener('input', (e) => {
         const term = e.target.value.trim();
-        const filtered = chaptersList.filter(s => s.name.includes(term));
+        const filtered = chaptersList.filter(s => (s.name || s.name_arabic).includes(term));
         renderSurahs(filtered);
     });
 
     function openSurah(surah) {
+        const id = surah.id || surah.number;
+        const name = surah.name || surah.name_arabic;
+
         document.getElementById('home-view').style.display = 'none';
         document.getElementById('reader-view').style.display = 'block';
-        document.getElementById('current-surah-title').innerText = 'سورة ' + surah.name;
+        document.getElementById('current-surah-title').innerText = 'سورة ' + name;
         
         const bismillah = document.getElementById('bismillah-banner');
-        bismillah.style.display = (surah.id === 9 || surah.id === 1) ? 'none' : 'block';
+        bismillah.style.display = (id === 9 || id === 1) ? 'none' : 'block';
 
         let surahVerses = [];
-        if (Array.isArray(versesData)) {
-            surahVerses = versesData.filter(v => v.chapter === surah.id || v.surah === surah.id);
-        } else if (versesData[surah.id]) {
-            surahVerses = versesData[surah.id];
+        if (mode === 'unified' && surah.verses) {
+            surahVerses = surah.verses;
+        } else if (Array.isArray(versesData)) {
+            surahVerses = versesData.filter(v => v.chapter === id || v.surah === id);
+        } else if (versesData[id]) {
+            surahVerses = versesData[id];
         }
 
         let html = '';
