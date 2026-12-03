@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التسميع وتصحيح الأخطاء - رفيق القرآن</title>
+<style>
+:root{--p:#1b4332;--s:#2d6a4f;--g:#d4a373;--bg:#f8f9fa;--c:#fff;--t:#1f2937;--a:#111827;--b:#e5e7eb}
+body.dark{--bg:#111827;--c:#1f2937;--t:#f3f4f6;--a:#f9fafb;--b:#374151}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:var(--bg);color:var(--t);padding-bottom:40px}
+header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:16px 20px;border-bottom:4px solid var(--g);display:flex;justify-content:space-between;align-items:center}
+.btn{background:var(--p);color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:bold;text-decoration:none;font-size:.95rem}
+.box{max-width:800px;margin:20px auto;padding:0 15px}
+.card{background:var(--c);padding:16px;border-radius:14px;margin-bottom:14px;border:1px solid var(--b)}
+select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b);background:var(--bg);color:var(--t);font-size:1rem;margin-top:6px}
+.row{display:flex;gap:10px;margin-top:10px}
+.ayah-box{font-size:1.5rem;line-height:2.3;text-align:center;padding:16px;background:var(--bg);border-radius:12px;margin:12px 0;color:var(--a)}
+.blur{filter:blur(7px);user-select:none}
+.ok{color:#15803d;font-weight:bold;background:#dcfce7;padding:2px 6px;border-radius:6px;margin:2px;display:inline-block}
+.err{color:#b91c1c;font-weight:bold;background:#fee2e2;padding:2px 6px;border-radius:6px;margin:2px;display:inline-block}
+</style>
+</head>
+<body>
+<header>
+  <h2>🎙️ التسميع الذكي</h2>
+  <a href="./index.html" class="btn" style="background:rgba(255,255,255,.2)">→ المصحف</a>
+</header>
+<div class="box">
+  <div class="card">
+    <label><b>1. اختر السورة:</b></label>
+    <select id="surah" onchange="loadAyahs()"></select>
+    <div class="row">
+      <div style="flex:1"><label><b>من آية:</b></label><input type="number" id="fromA" value="1" min="1" onchange="renderTarget()"></div>
+      <div style="flex:1"><label><b>إلى آية:</b></label><input type="number" id="toA" value="3" min="1" onchange="renderTarget()"></div>
+    </div>
+    <div class="row">
+      <button class="btn" style="flex:1;background:#4b5563" onclick="toggleBlur()" id="eyeBtn">🙈 إخفاء النص للتسميع</button>
+      <button class="btn" style="flex:1;background:#b91c1c" onclick="startRec()" id="micBtn">🎙️ ابدأ التسميع بصوتك</button>
+    </div>
+  </div>
+  <div class="card">
+    <b style="color:var(--s)">📖 الآيات المطلوب تسميعها:</b>
+    <div id="target" class="ayah-box">جاري تحميل السور...</div>
+  </div>
+  <div class="card" id="resCard" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <b style="color:var(--s)">📊 نتيجة التصحيح:</b>
+      <span id="score" class="btn" style="background:#15803d"></span>
+    </div>
+    <div id="spoken" style="font-size:.95rem;opacity:.8;margin-bottom:10px"></div>
+    <div id="diff" style="font-size:1.35rem;line-height:2.2"></div>
+  </div>
+</div>
+<script>
+if(localStorage.dark==="1")document.body.classList.add("dark");
+let chapters=[],verses=[],hidden=false,rec=null,recording=false;
+const clean=s=>s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\u0621-\u064A\s]/g,"").replace(/\s+/g," ").trim();
+async function init(){
+  const [cR,qR]=await Promise.all([fetch("./chapters.json"),fetch("./simple-clean.json")]);
+  chapters=await cR.json(); verses=await qR.json();
+  document.getElementById("surah").innerHTML=chapters.map(c=>`<option value="${c.id}">${c.id}. سورة ${c.name}</option>`).join("");
+  loadAyahs();
+}
+function loadAyahs(){
+  const id=Number(document.getElementById("surah").value);
+  const c=chapters.find(x=>x.id===id);
+  document.getElementById("fromA").value=1;
+  document.getElementById("toA").value=Math.min(5,c.verses_count);
+  document.getElementById("fromA").max=c.verses_count;
+  document.getElementById("toA").max=c.verses_count;
+  renderTarget();
+}
+function getSelectedText(){
+  const id=Number(document.getElementById("surah").value);
+  const f=Number(document.getElementById("fromA").value);
+  const t=Number(document.getElementById("toA").value);
+  const list=(verses[id]||[]).filter(v=>v.a>=f&&v.a<=t);
+  return list.map(v=>v.t).join(" ");
+}
+function renderTarget(){
+  document.getElementById("target").innerText=getSelectedText()||"اختر نطاق الآيات";
+}
+function toggleBlur(){
+  hidden=!hidden;
+  document.getElementById("target").classList.toggle("blur",hidden);
+  document.getElementById("eyeBtn").innerText=hidden?"👁️ إظهار النص للمراجعة":"🙈 إخفاء النص للتسميع";
+}
+function startRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("متصفحك لا يدعم التسميع الصوتي، يرجى استخدام متصفح Google Chrome.");return;}
+  if(recording&&rec){rec.stop();return;}
+  rec=new SR(); rec.lang="ar-SA"; rec.continuous=true; rec.interimResults=false;
+  let fullSpoken="";
+  rec.onstart=()=>{recording=true;document.getElementById("micBtn").innerText="⏹️ إيقاف وتصحيح الآن";document.getElementById("micBtn").style.background="#111827";};
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)fullSpoken+=e.results[i][0].transcript+" ";};
+  rec.onend=()=>{recording=false;document.getElementById("micBtn").innerText="🎙️ ابدأ التسميع بصوتك";document.getElementById("micBtn").style.background="#b91c1c";check(fullSpoken);};
+  rec.start();
+}
+function check(said){
+  if(!said.trim())return;
+  hidden=false; document.getElementById("target").classList.remove("blur");
+  document.getElementById("eyeBtn").innerText="🙈 إخفاء النص للتسميع";
+  const origWords=getSelectedText().split(/\s+/);
+  const saidWords=clean(said).split(/\s+/);
+  let okCount=0,sIdx=0;
+  const html=origWords.map(w=>{
+    const cw=clean(w);
+    const found=saidWords.slice(sIdx,sIdx+4).indexOf(cw);
+    if(found!==-1){okCount++;sIdx+=found+1;return `<span class="ok">${w}</span>`;}
+    return `<span class="err">${w}</span>`;
+  }).join(" ");
+  const pct=Math.round((okCount/origWords.length)*100);
+  document.getElementById("resCard").style.display="block";
+  document.getElementById("score").innerText=`الإتقان: ${pct}%`;
+  document.getElementById("spoken").innerText="ما سمعه الميكروفون: "+said;
+  document.getElementById("diff").innerHTML=html;
+}
+init();
+</script>
+</body>
+</html>
