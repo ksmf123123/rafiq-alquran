@@ -1,1 +1,1 @@
-self.addEventListener("fetch",e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));
+self.addEventListener("fetch",e=>{if(e.request.url.includes(".mp3"))return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});

@@ -20,9 +20,9 @@ const aud=document.getElementById("raud");
 aud.onended=()=>{if(rIdx+1<rList.length)startRuqyahPlaylist(rIdx+1,true);};
 setRuqyahSrc(0);
 });
-const rList=["001001","001002","001003","001004","001005","001006","001007","002255","002285","002286","112001","112002","112003","112004","113001","113002","113003","113004","113005","114001","114002","114003","114004","114005","114006"];
+const rAyahs=[1,2,3,4,5,6,7,262,292,293,6222,6223,6224,6225,6226,6227,6228,6229,6230,6231,6232,6233,6234,6235,6236];const rList=rAyahs;
 let rIdx=0;
-function setRuqyahSrc(i){rIdx=i;const rec=document.getElementById("rrec").value;document.getElementById("raud").src="https://everyayah.com"+rec+"/"+rList[i]+".mp3";document.getElementById("rnow").innerText="▶ الآية "+(i+1)+" من "+rList.length+" من آيات الرقية الشرعية";}
+function setRuqyahSrc(i){rIdx=i;const rec=document.getElementById("rrec").value;document.getElementById("raud").src="https://islamic.network"+rec+"/"+rAyahs[i]+".mp3";document.getElementById("rnow").innerText="▶ الآية "+(i+1)+" من "+rList.length+" من آيات الرقية الشرعية";}
 function startRuqyahPlaylist(i,auto=false){setRuqyahSrc(i);const a=document.getElementById("raud");if(auto)a.play();}
 const rc={};function cntR(i,m){rc[i]=(rc[i]||0)+1;const b=document.getElementById("rc_"+i);if(rc[i]>=m){b.style.background="#15803d";b.innerText="✓ تم ("+m+")"}else{b.innerText="العدد: "+rc[i]+" / "+m}}
 function openRuqyah(){document.querySelector(".container").style.display="none";document.getElementById("ruqyah-view").style.display="block";window.scrollTo(0,0)}
