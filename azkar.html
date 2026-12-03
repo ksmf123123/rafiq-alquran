@@ -89,3 +89,8 @@ function show(k){
 }
 function dec(el){let n=Number(el.dataset.n);if(n>0){n--;el.dataset.n=n;const s=el.querySelector("span");s.innerText=n===0?"✓ تم":"المتبقي: "+n;if(n===0)s.style.background="#15803d";}}
 const a=document.getElementById("aud"),sq=["001","112","113","114"];let idx=0;
+a.onended=()=>{if(++idx<sq.length){a.src="https://mp3quran.net"+sq[idx]+".mp3";a.play();}};
+show("s");
+</script>
+</body>
+</html>
