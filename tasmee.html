@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>التسميع وتصحيح الأخطاء - رفيق القرآن</title>
+<title>التسميع الذكي - رفيق القرآن</title>
 <style>
 :root{--p:#1b4332;--s:#2d6a4f;--g:#d4a373;--bg:#f8f9fa;--c:#fff;--t:#1f2937;--a:#111827;--b:#e5e7eb}
 body.dark{--bg:#111827;--c:#1f2937;--t:#f3f4f6;--a:#f9fafb;--b:#374151}
@@ -32,7 +32,7 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b
     <select id="surah" onchange="loadAyahs()"></select>
     <div class="row">
       <div style="flex:1"><label><b>من آية:</b></label><input type="number" id="fromA" value="1" min="1" onchange="renderTarget()"></div>
-      <div style="flex:1"><label><b>إلى آية:</b></label><input type="number" id="toA" value="3" min="1" onchange="renderTarget()"></div>
+      <div style="flex:1"><label><b>إلى آية:</b></label><input type="number" id="toA" value="5" min="1" onchange="renderTarget()"></div>
     </div>
     <div class="row">
       <button class="btn" style="flex:1;background:#4b5563" onclick="toggleBlur()" id="eyeBtn">🙈 إخفاء النص للتسميع</button>
@@ -54,31 +54,35 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b
 </div>
 <script>
 if(localStorage.dark==="1")document.body.classList.add("dark");
-let chapters=[],verses=[],hidden=false,rec=null,recording=false;
-let curSurahAyahs=[];
+const API="https://"+"api.alquran.cloud/v1";
+let curAyahs=[],hidden=false,rec=null,recording=false;
+const clean=s=>s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\u0621-\u064A\s]/g,"").replace(/\s+/g," ").trim();
 async function init(){
-  const r=await fetch("https://alquran.cloud");
+  const r=await fetch(API+"/surah");
   const j=await r.json();
   document.getElementById("surah").innerHTML=j.data.map(c=>`<option value="${c.number}" data-c="${c.numberOfAyahs}">${c.number}. ${c.name}</option>`).join("");
   loadAyahs();
 }
 async function loadAyahs(){
   const sel=document.getElementById("surah");
-  const id=sel.value, max=Number(sel.options[sel.selectedIndex].dataset.c);
+  const id=sel.value,max=Number(sel.options[sel.selectedIndex].dataset.c);
   document.getElementById("fromA").value=1;
   document.getElementById("toA").value=Math.min(5,max);
   document.getElementById("fromA").max=max;
   document.getElementById("toA").max=max;
   document.getElementById("target").innerText="جاري تحميل الآيات...";
-  const r=await fetch(`https://alquran.cloud/${id}/quran-simple-clean`);
+  const r=await fetch(API+"/surah/"+id+"/quran-simple-clean");
   const j=await r.json();
-  curSurahAyahs=j.data.ayahs;
+  curAyahs=j.data.ayahs;
   renderTarget();
 }
 function getSelectedText(){
   const f=Number(document.getElementById("fromA").value);
   const t=Number(document.getElementById("toA").value);
-  return curSurahAyahs.filter(v=>v.numberInSurah>=f&&v.numberInSurah<=t).map(v=>v.text).join(" ");
+  return curAyahs.filter(v=>v.numberInSurah>=f&&v.numberInSurah<=t).map(v=>v.text).join(" ");
+}
+function renderTarget(){
+  document.getElementById("target").innerText=getSelectedText()||"اختر نطاق الآيات";
 }
 function toggleBlur(){
   hidden=!hidden;
@@ -87,18 +91,18 @@ function toggleBlur(){
 }
 function startRec(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){alert("متصفحك لا يدعم التسميع الصوتي، يرجى استخدام متصفح Google Chrome.");return;}
+  if(!SR){alert("يرجى استخدام متصفح Google Chrome لتشغيل الميكروفون.");return;}
   if(recording&&rec){rec.stop();return;}
-  rec=new SR(); rec.lang="ar-SA"; rec.continuous=true; rec.interimResults=false;
-  let fullSpoken="";
+  rec=new SR();rec.lang="ar-SA";rec.continuous=true;rec.interimResults=false;
+  let full="";
   rec.onstart=()=>{recording=true;document.getElementById("micBtn").innerText="⏹️ إيقاف وتصحيح الآن";document.getElementById("micBtn").style.background="#111827";};
-  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)fullSpoken+=e.results[i][0].transcript+" ";};
-  rec.onend=()=>{recording=false;document.getElementById("micBtn").innerText="🎙️ ابدأ التسميع بصوتك";document.getElementById("micBtn").style.background="#b91c1c";check(fullSpoken);};
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)full+=e.results[i][0].transcript+" ";};
+  rec.onend=()=>{recording=false;document.getElementById("micBtn").innerText="🎙️ ابدأ التسميع بصوتك";document.getElementById("micBtn").style.background="#b91c1c";check(full);};
   rec.start();
 }
 function check(said){
   if(!said.trim())return;
-  hidden=false; document.getElementById("target").classList.remove("blur");
+  hidden=false;document.getElementById("target").classList.remove("blur");
   document.getElementById("eyeBtn").innerText="🙈 إخفاء النص للتسميع";
   const origWords=getSelectedText().split(/\s+/);
   const saidWords=clean(said).split(/\s+/);
