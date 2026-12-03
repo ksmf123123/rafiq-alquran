@@ -55,31 +55,30 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b
 <script>
 if(localStorage.dark==="1")document.body.classList.add("dark");
 let chapters=[],verses=[],hidden=false,rec=null,recording=false;
-const clean=s=>s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\u0621-\u064A\s]/g,"").replace(/\s+/g," ").trim();
+let curSurahAyahs=[];
 async function init(){
-  const [cR,qR]=await Promise.all([fetch("./chapters.json"),fetch("./simple-clean.json")]);
-  chapters=await cR.json(); verses=await qR.json();
-  document.getElementById("surah").innerHTML=chapters.map(c=>`<option value="${c.id}">${c.id}. سورة ${c.name}</option>`).join("");
+  const r=await fetch("https://alquran.cloud");
+  const j=await r.json();
+  document.getElementById("surah").innerHTML=j.data.map(c=>`<option value="${c.number}" data-c="${c.numberOfAyahs}">${c.number}. ${c.name}</option>`).join("");
   loadAyahs();
 }
-function loadAyahs(){
-  const id=Number(document.getElementById("surah").value);
-  const c=chapters.find(x=>x.id===id);
+async function loadAyahs(){
+  const sel=document.getElementById("surah");
+  const id=sel.value, max=Number(sel.options[sel.selectedIndex].dataset.c);
   document.getElementById("fromA").value=1;
-  document.getElementById("toA").value=Math.min(5,c.verses_count);
-  document.getElementById("fromA").max=c.verses_count;
-  document.getElementById("toA").max=c.verses_count;
+  document.getElementById("toA").value=Math.min(5,max);
+  document.getElementById("fromA").max=max;
+  document.getElementById("toA").max=max;
+  document.getElementById("target").innerText="جاري تحميل الآيات...";
+  const r=await fetch(`https://alquran.cloud/${id}/quran-simple-clean`);
+  const j=await r.json();
+  curSurahAyahs=j.data.ayahs;
   renderTarget();
 }
 function getSelectedText(){
-  const id=Number(document.getElementById("surah").value);
   const f=Number(document.getElementById("fromA").value);
   const t=Number(document.getElementById("toA").value);
-  const list=(verses[id]||[]).filter(v=>v.a>=f&&v.a<=t);
-  return list.map(v=>v.t).join(" ");
-}
-function renderTarget(){
-  document.getElementById("target").innerText=getSelectedText()||"اختر نطاق الآيات";
+  return curSurahAyahs.filter(v=>v.numberInSurah>=f&&v.numberInSurah<=t).map(v=>v.text).join(" ");
 }
 function toggleBlur(){
   hidden=!hidden;
