@@ -24,7 +24,7 @@ header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:1
 .mcard{background:var(--c);color:var(--t);max-width:540px;width:100%;border-radius:16px;padding:20px;max-height:80vh;overflow-y:auto;border-top:5px solid var(--g)}
 .bm{background:var(--s);color:#fff;padding:14px;border-radius:12px;margin-bottom:15px;display:none;justify-content:space-between;align-items:center;cursor:pointer}
 </style>
-<link rel="manifest" href="./manifest.json"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js")</script></head>
+</head>
 <body>
 <header>
 <div><h1>رفيق القرآن</h1><p style="font-size:.8rem;opacity:.9">اقرأ، استمع، وتدبر</p></div>
@@ -104,5 +104,5 @@ function resume(){if(localStorage.bm)openS(Number(localStorage.bm))}
 function home(){document.getElementById("aud").pause();document.getElementById("reader").style.display="none";document.getElementById("home").style.display="block";chkBm()}
 draw(all);chkBm();
 </script>
-<script src="./ruqyah.js?v=2"></script><script src="./azkar.js?v=1"></script></body>
+</body>
 </html>
