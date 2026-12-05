@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مواقيت الصلاة - رفيق القرآن</title>
+<style>
+:root{--p:#1b4332;--s:#2d6a4f;--g:#d4a373;--bg:#f8f9fa;--c:#fff;--t:#1f2937;--b:#e5e7eb}
+body.dark{--bg:#111827;--c:#1f2937;--t:#f3f4f6;--b:#374151}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:var(--bg);color:var(--t);padding-bottom:40px}
+header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:16px 20px;border-bottom:4px solid var(--g);display:flex;justify-content:space-between;align-items:center}
+.btn{background:var(--p);color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:bold;text-decoration:none;font-size:.95rem}
+.box{max-width:600px;margin:20px auto;padding:0 15px}
+.hero{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:20px;border-radius:16px;text-align:center;margin-bottom:16px;border:2px solid var(--g)}
+.timer{font-size:2.2rem;font-weight:bold;margin:8px 0;direction:ltr}
+.prow{background:var(--c);padding:15px 18px;border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;border-right:4px solid var(--b);font-size:1.15rem}
+.prow.next{border-right-color:var(--g);background:rgba(212,163,115,.18);font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+  <h2>🕌 مواقيت الصلاة</h2>
+  <a href="./index.html" class="btn" style="background:rgba(255,255,255,.2)">→ المصحف</a>
+</header>
+<div class="box">
+  <div class="hero">
+    <div id="locTxt" style="font-size:.95rem;opacity:.9">📍 جاري تحديد الموقع...</div>
+    <div style="margin-top:8px;font-size:1.1rem">الصلاة القادمة: <b id="nextName">--</b></div>
+    <div class="timer" id="countdown">--:--:--</div>
+    <div id="hijriTxt" style="font-size:.9rem;opacity:.85"></div>
+  </div>
+  <button class="btn" style="width:100%;margin-bottom:14px;background:var(--s)" onclick="getGPS()">📍 تحديث حسب موقعي الحالي (GPS)</button>
+  <div id="plist"></div>
+</div>
+<script>
+if(localStorage.dark==="1")document.body.classList.add("dark");
+const API="https://"+"https://aladhan.com";
+const names={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
+let times={},iv=null;
+async function loadTimes(lat,lon,label){
+  document.getElementById("locTxt").innerText="📍 "+label;
+  const r=await fetch(`${API}/timings?latitude=${lat}&longitude=${lon}&method=8`);
+  const j=await r.json();
+  times=j.data.timings;
+  const h=j.data.date.hijri;
+  document.getElementById("hijriTxt").innerText=`${h.weekday.ar} ${h.day} ${h.month.ar} ${h.year} هـ`;
+  if(iv)clearInterval(iv);
+  updateUI();
+  iv=setInterval(updateUI,1000);
+}
+function updateUI(){
+  const now=new Date(),keys=["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"];
+  let nextKey=null,minDiff=Infinity;
+  keys.forEach(k=>{
+    const [hh,mm]=times[k].split(":").map(Number);
+    const d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),hh,mm,0);
+    if(d>now&&(d-now)<minDiff){minDiff=d-now;nextKey=k;}
+  });
+  if(!nextKey){
+    nextKey="Fajr";
+    const [hh,mm]=times.Fajr.split(":").map(Number);
+    const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,hh,mm,0);
+    minDiff=d-now;
+  }
+  document.getElementById("nextName").innerText=names[nextKey];
+  const s=Math.floor(minDiff/1000),hr=String(Math.floor(s/3600)).padStart(2,"0"),mn=String(Math.floor((s%3600)/60)).padStart(2,"0"),sc=String(s%60).padStart(2,"0");
+  document.getElementById("countdown").innerText=`${hr}:${mn}:${sc}`;
+  document.getElementById("plist").innerHTML=keys.map(k=>{
+    const [hh,mm]=times[k].split(":").map(Number);
+    const h12=((hh+11)%12+1)+":"+String(mm).padStart(2,"0")+(hh>=12?" م":" ص");
+    return `<div class="prow ${k===nextKey?"next":""}"><span>${names[k]}</span><b>${h12}</b></div>`;
+  }).join("");
+}
+function getGPS(){
+  if(!navigator.geolocation)return;
+  navigator.geolocation.getCurrentPosition(p=>loadTimes(p.coords.latitude,p.coords.longitude,"موقعك الحالي (GPS)"),()=>{});
+}
+loadTimes(25.4052,55.5136,"الإمارات العربية المتحدة (عجمان)");
+getGPS();
+</script>
+</body>
+</html>
