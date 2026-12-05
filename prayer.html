@@ -34,17 +34,17 @@ select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b);back
     <div id="hijriTxt" style="font-size:.9rem;opacity:.85"></div>
   </div>
   <div class="card">
-    <b style="color:var(--s);display:block;margin-bottom:8px">🔊 إعدادات الأذان:</b>
+    <b style="color:var(--s);display:block;margin-bottom:8px">🔊 إعدادات الأذان والتنبيه:</b>
     <select id="muezzin" onchange="changeAdhan()">
       <option value="0">أذان الحرم المكي الشريف</option>
       <option value="1">أذان المسجد النبوي الشريف</option>
-      <option value="2">الشيخ مشاري راشد العفاسي</option>
+      <option value="2">أذان الشيخ مشاري العفاسي</option>
     </select>
     <div class="row">
       <button class="btn" style="flex:1;background:#b45309" id="playBtn" onclick="togglePlay()">▶️ تجربة صوت الأذان</button>
       <button class="btn" style="flex:1;background:#4b5563" id="autoBtn" onclick="toggleAuto()">🔕 الأذان التلقائي: متوقف</button>
     </div>
-    <audio id="adhanAud" controls preload="auto" style="width:100%;height:38px;margin-top:10px"></audio>
+    <audio id="adhanAud" controls preload="metadata" style="width:100%;height:40px;margin-top:10px"></audio>
   </div>
   <button class="btn" style="width:100%;margin-bottom:14px;background:var(--s)" onclick="getGPS()">📍 تحديث حسب موقعي الحالي (GPS)</button>
   <div id="plist"></div>
@@ -56,11 +56,22 @@ const names={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"ا
 let times={},iv=null,autoAdhan=false,lastPlayed="";
 const aud=document.getElementById("adhanAud");
 const AZ=[
-  atob("aHR0cHM6Ly9hcmNoaXZlLm9yZy9kb3dubG9hZC9BZGFuLU1ha2thaC9BZGFuLU1ha2thaC5tcDM="),
-  atob("aHR0cHM6Ly9hcmNoaXZlLm9yZy9kb3dubG9hZC9BZGFuLU1hZGluYWgvQWRhbi1NYWRpbmFoLm1wMw=="),
-  atob("aHR0cHM6Ly9hcmNoaXZlLm9yZy9kb3dubG9hZC9BZGhhbi1NaXNoYXJ5LUFsYWZhc3kvQWRoYW4tTWlzaGFyeS1BbGFmYXN5Lm1wMw==")
+  atob("aHR0cHM6Ly9jZG4uaXNsYW1pYy5uZXR3b3JrL2F1ZGlvL2FkaGFuL2F6YW4xLm1wMw=="),
+  atob("aHR0cHM6Ly9jZG4uaXNsYW1pYy5uZXR3b3JrL2F1ZGlvL2FkaGFuL2F6YW4yLm1wMw=="),
+  atob("aHR0cHM6Ly9jZG4uaXNsYW1pYy5uZXR3b3JrL2F1ZGlvL2FkaGFuL2F6YW4zLm1wMw==")
 ];
 aud.src=AZ[0];
+function chime(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [523.25,659.25,783.99,1046.5].forEach((f,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.value=f;g.gain.setValueAtTime(0.15,ctx.currentTime+i*0.2);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.2+0.6);
+      o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*0.2);o.stop(ctx.currentTime+i*0.2+0.6);
+    });
+  }catch(e){}
+}
 function changeAdhan(){
   const wasPlaying=!aud.paused;
   aud.src=AZ[Number(document.getElementById("muezzin").value)];
@@ -69,10 +80,11 @@ function changeAdhan(){
 function togglePlay(){
   const btn=document.getElementById("playBtn");
   if(aud.paused){
+    chime();
     aud.play().then(()=>{
       btn.innerText="⏹️ إيقاف الأذان";
       btn.style.background="#b91c1c";
-    }).catch(()=>{alert("يرجى الضغط على زر التشغيل ▶️ في شريط الصوت بالأسفل");});
+    }).catch(()=>{});
   }else{
     aud.pause();
     aud.currentTime=0;
@@ -89,6 +101,7 @@ function toggleAuto(){
   autoAdhan=!autoAdhan;
   const btn=document.getElementById("autoBtn");
   if(autoAdhan){
+    chime();
     aud.play().then(()=>{aud.pause();aud.currentTime=0;}).catch(()=>{});
     btn.innerText="🔔 الأذان التلقائي: مفعّل";
     btn.style.background="#15803d";
@@ -114,7 +127,8 @@ function updateUI(){
   ["Fajr","Dhuhr","Asr","Maghrib","Isha"].forEach(k=>{
     if(autoAdhan&&times[k]===curHM&&lastPlayed!==k+curHM){
       lastPlayed=k+curHM;
-      aud.play();
+      chime();
+      aud.play().catch(()=>{});
       document.getElementById("playBtn").innerText="⏹️ إيقاف الأذان";
       document.getElementById("playBtn").style.background="#b91c1c";
     }
