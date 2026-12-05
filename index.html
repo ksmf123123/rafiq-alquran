@@ -4,107 +4,141 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>رفيق القرآن</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1b4332">
 <style>
 :root{--p:#1b4332;--s:#2d6a4f;--g:#d4a373;--bg:#f8f9fa;--c:#fff;--t:#1f2937;--a:#111827;--b:#e5e7eb}
 body.dark{--bg:#111827;--c:#1f2937;--t:#f3f4f6;--a:#f9fafb;--b:#374151}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:sans-serif;background:var(--bg);color:var(--t);padding-bottom:40px}
-header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:16px 20px;border-bottom:4px solid var(--g);position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center}
-.btn{background:var(--p);color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:.9rem}
-.container{max-width:800px;margin:20px auto;padding:0 15px}
-.search{width:100%;padding:14px;border:2px solid var(--b);background:var(--c);color:var(--t);border-radius:12px;font-size:1rem;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.card{background:var(--c);padding:15px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-right:4px solid var(--s)}
-.num{background:#e8f5e9;color:var(--p);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold}
-.qbox{background:var(--c);padding:22px 18px;border-radius:16px;line-height:2.8;text-align:justify}
-.ayah{font-size:1.65rem;color:var(--a);cursor:pointer;padding:2px 4px;border-radius:6px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:var(--bg);color:var(--t);padding-bottom:40px}
+header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:18px 20px;border-bottom:4px solid var(--g);display:flex;justify-content:space-between;align-items:center}
+.container{max-width:900px;margin:20px auto;padding:0 15px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:22px}
+.m-card{background:var(--c);padding:16px;border-radius:14px;text-align:center;text-decoration:none;color:var(--t);box-shadow:0 2px 6px rgba(0,0,0,.06);cursor:pointer;display:block;transition:transform .1s}
+.m-card:active{transform:scale(.97)}
+.m-icon{font-size:2rem;margin-bottom:6px}
+.search{width:100%;padding:14px;border-radius:12px;border:1px solid var(--b);background:var(--c);color:var(--t);margin-bottom:18px;font-size:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.card{background:var(--c);padding:15px;border-radius:12px;border-right:4px solid var(--g);cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.05)}
+.btn{background:var(--p);color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:bold}
+.qbox{background:var(--c);padding:20px;border-radius:14px;line-height:2.4;font-size:1.45rem;color:var(--a)}
+.ayah{cursor:pointer;padding:2px 4px;border-radius:6px}
 .ayah:hover{background:rgba(212,163,115,.25)}
-.anum{color:var(--g);font-size:1.2rem;margin:0 4px}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;align-items:center;justify-content:center;padding:20px}
-.mcard{background:var(--c);color:var(--t);max-width:540px;width:100%;border-radius:16px;padding:20px;max-height:80vh;overflow-y:auto;border-top:5px solid var(--g)}
-.bm{background:var(--s);color:#fff;padding:14px;border-radius:12px;margin-bottom:15px;display:none;justify-content:space-between;align-items:center;cursor:pointer}
+.num{color:var(--s);font-size:1rem;font-weight:bold;margin:0 4px}
+.bm{background:var(--c);border:1px solid var(--g);padding:12px;border-radius:12px;margin-bottom:15px;display:none;justify-content:space-between;align-items:center}
+.taf{position:fixed;bottom:0;left:0;right:0;background:var(--c);border-top:3px solid var(--g);padding:20px;max-height:55vh;overflow-y:auto;display:none;box-shadow:0 -5px 20px rgba(0,0,0,.25);z-index:99}
 </style>
 </head>
 <body>
 <header>
-<div><h1>رفيق القرآن</h1><p style="font-size:.8rem;opacity:.9">اقرأ، استمع، وتدبر</p></div>
-<button class="btn" style="background:rgba(255,255,255,.2)" onclick="toggleDark()" id="tbtn">🌙 ليلي</button>
-<a href="./azkar.html" class="btn" style="background:#d4a373;color:#111;text-decoration:none;margin-right:6px">📿 الأذكار والرقية</a><a href="./tasmee.html" class="btn" style="background:#0f766e;color:#fff;text-decoration:none;margin-right:6px">🎙️ التسميع</a>
-<a href="./tasmee.html" class="btn" style="background:#0f766e;color:#fff;text-decoration:none;margin-right:6px">🎙️ التسميع</a><a href="./tasbih.html" class="btn" style="background:#15803d;color:#fff;text-decoration:none;margin-right:6px">📿 المسبحة</a><a href="./qibla.html" class="btn" style="background:#b45309;color:#fff;text-decoration:none;margin-right:6px">🧭 القبلة</a>
+  <div><h1>رفيق القرآن</h1><p style="font-size:.85rem;opacity:.9">المصحف • التسميع • الأذكار • القبلة</p></div>
+  <button class="btn" style="background:rgba(255,255,255,.2)" onclick="toggleDark()" id="tbtn">🌙 ليلي</button>
 </header>
 <div class="container">
-<div id="home">
-<div id="bm" class="bm" onclick="resume()"><span id="bmt"></span><span>متابعة ←</span></div>
-<input id="q" class="search" placeholder="ابحث عن السورة..." oninput="filter(this.value)">
-<div id="list" class="grid"></div>
+  <div id="home">
+    <div class="menu-grid">
+      <div class="m-card" style="border-bottom:4px solid var(--p)" onclick="document.getElementById('q').focus()">
+        <div class="m-icon">📖</div>
+        <b style="color:var(--s)">المصحف الشريف</b>
+        <p style="font-size:.8rem;opacity:.75;margin-top:4px">114 سورة وتفسير</p>
+      </div>
+      <a href="./tasmee.html" class="m-card" style="border-bottom:4px solid #b91c1c">
+        <div class="m-icon">🎙️</div>
+        <b>التسميع الذكي</b>
+        <p style="font-size:.8rem;opacity:.75;margin-top:4px">تصحيح التلاوة بالصوت</p>
+      </a>
+      <a href="./azkar.html" class="m-card" style="border-bottom:4px solid var(--g)">
+        <div class="m-icon">🤲</div>
+        <b>الأذكار والرقية</b>
+        <p style="font-size:.8rem;opacity:.75;margin-top:4px">الصباح والمساء والرقية</p>
+      </a>
+      <a href="./tasbih.html" class="m-card" style="border-bottom:4px solid #15803d">
+        <div class="m-icon">📿</div>
+        <b>المسبحة</b>
+        <p style="font-size:.8rem;opacity:.75;margin-top:4px">عدّاد التسبيح الذكي</p>
+      </a>
+      <a href="./qibla.html" class="m-card" style="border-bottom:4px solid #b45309">
+        <div class="m-icon">🧭</div>
+        <b>اتجاه القبلة</b>
+        <p style="font-size:.8rem;opacity:.75;margin-top:4px">بوصلة الكعبة المشرفة</p>
+      </a>
+    </div>
+    <div id="bm" class="bm" onclick="resume()"><span>🔖 <b>متابعة:</b> <span id="bmt"></span></span><button class="btn">متابعة ←</button></div>
+    <input id="q" class="search" placeholder="ابحث عن اسم السورة..." oninput="filter()">
+    <div id="list" class="grid"></div>
+  </div>
+  <div id="reader" style="display:none">
+    <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn" onclick="home()">→ السور</button>
+      <button class="btn" style="background:#b45309" onclick="saveBm()">🔖 حفظ العلامة</button>
+      <div><button class="btn" onclick="fsize(2)">+أ</button> <button class="btn" onclick="fsize(-2)">-أ</button></div>
+    </div>
+    <div style="background:var(--c);padding:12px;border-radius:12px;margin-bottom:12px">
+      <select id="rec" style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;background:var(--bg);color:var(--t)" onchange="setAudio()">
+        <option value="server8.mp3quran.net/afs/">مشاري العفاسي</option>
+        <option value="server13.mp3quran.net/husr/">محمود خليل الحصري</option>
+        <option value="server10.mp3quran.net/minsh/">محمد صديق المنشاوي</option>
+      </select>
+      <audio id="aud" controls style="width:100%;height:38px"></audio>
+    </div>
+    <p style="text-align:center;font-size:.85rem;opacity:.75;margin-bottom:8px">اضغط على أي آية لقراءة التفسير الميسر</p>
+    <div class="qbox">
+      <h2 id="stitle" style="text-align:center;color:var(--s);margin-bottom:10px"></h2>
+      <div id="bism" style="text-align:center;color:var(--p);margin-bottom:12px;font-weight:bold">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div id="ayahs"></div>
+    </div>
+  </div>
 </div>
-<div id="reader" style="display:none">
-<div style="display:flex;gap:8px;justify-content:space-between;margin-bottom:12px;background:var(--c);padding:10px;border-radius:12px">
-<button class="btn" onclick="home()">→ السور</button>
-<button class="btn" style="background:#b45309" onclick="saveBm()">🔖 حفظ العلامة</button>
-<div><button class="btn" onclick="fsize(2)">+أ</button> <button class="btn" onclick="fsize(-2)">-أ</button></div>
-</div>
-<div style="background:var(--c);padding:12px;border-radius:12px;margin-bottom:12px">
-<select id="rec" style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;background:var(--bg);color:var(--t)" onchange="setAudio()">
-<option value="server8.mp3quran.net/afs/">مشاري العفاسي</option>
-<option value="server13.mp3quran.net/husr/">محمود خليل الحصري</option>
-<option value="server10.mp3quran.net/minsh/">محمد صديق المنشاوي</option>
-</select>
-<audio id="aud" controls style="width:100%;height:36px"></audio>
-</div>
-<p style="text-align:center;font-size:.85rem;color:var(--s);margin-bottom:10px">💡 اضغط على أي آية لعرض التفسير الميسر</p>
-<div class="qbox">
-<h2 id="stitle" style="text-align:center;color:var(--s);margin-bottom:15px"></h2>
-<div id="bism" style="text-align:center;font-size:1.7rem;color:var(--s);margin-bottom:15px">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
-<div id="ayahs"></div>
-</div>
-</div>
-</div>
-<div id="mod" class="modal" onclick="if(event.target===this)this.style.display='none'">
-<div class="mcard">
-<h3 style="color:var(--g);margin-bottom:10px">📖 التفسير الميسر</h3>
-<div id="mayah" style="font-size:1.35rem;color:var(--s);margin-bottom:12px;border-bottom:1px solid var(--b);padding-bottom:10px"></div>
-<div id="mtaf" style="line-height:1.9;font-size:1.05rem;margin-bottom:15px"></div>
-<button class="btn" style="width:100%" onclick="document.getElementById('mod').style.display='none'">إغلاق</button>
-</div>
+<div id="taf" class="taf">
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b id="ttitle" style="color:var(--s)"></b><button class="btn" onclick="document.getElementById('taf').style.display='none'">✕</button></div>
+  <p id="tbody" style="line-height:1.8"></p>
 </div>
 <script>
-const S=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
-let uData=null,tCache={},cur=1,fs=1.65;
-if(localStorage.dark==="1"){document.body.classList.add("dark");document.getElementById("tbtn").innerText="☀️ نهاري"}
-const all=S.map((n,i)=>({i:i+1,n}));
-function draw(arr){document.getElementById("list").innerHTML=arr.map(x=>`<div class="card" onclick="openS(${x.i})"><div style="display:flex;align-items:center;gap:12px"><div class="num">${x.i}</div><b>سورة ${x.n}</b></div><span style="color:var(--g)">اقرأ ←</span></div>`).join("")}
-function filter(v){draw(all.filter(x=>x.n.includes(v.trim())))}
-async function openS(id){
-cur=id;document.getElementById("home").style.display="none";document.getElementById("reader").style.display="block";
-document.getElementById("stitle").innerText="سورة "+S[id-1];
-document.getElementById("bism").style.display=(id===1||id===9)?"none":"block";
-setAudio();window.scrollTo(0,0);
-const box=document.getElementById("ayahs");box.innerHTML="جاري التحميل...";
-if(!uData){const r=await fetch("./uthmani.json");const j=await r.json();uData={};j.verses.forEach(v=>{const[s,a]=v.verse_key.split(":").map(Number);if(!uData[s])uData[s]=[];uData[s].push({a,t:v.text_uthmani})})}
-box.innerHTML=(uData[id]||[]).map(v=>`<span class="ayah" style="font-size:${fs}rem" onclick="taf(${id},${v.a})">${v.t} <span class="anum">﴿${v.a}﴾</span></span> `).join("");
+const API="https://"+"api.alquran.cloud/v1";
+let all=[],cur=null,fs=1.45;
+if(localStorage.dark==="1"){document.body.classList.add("dark");document.getElementById("tbtn").innerText="☀️ نهاري";}
+function toggleDark(){const d=document.body.classList.toggle("dark");localStorage.dark=d?"1":"0";document.getElementById("tbtn").innerText=d?"☀️ نهاري":"🌙 ليلي";}
+function fsize(d){fs=Math.max(1,Math.min(2.6,fs+d*0.1));document.querySelector(".qbox").style.fontSize=fs+"rem";}
+async function init(){
+  const r=await fetch(API+"/surah");
+  const j=await r.json();
+  all=j.data;
+  draw(all);
+  chkBm();
 }
-async function taf(s,a){
-const v=uData[s].find(x=>x.a===a);const key=s+":"+a;
-document.getElementById("mayah").innerText=v.t+" ﴿"+a+"﴾";
-document.getElementById("mtaf").innerText="جاري جلب التفسير الميسر...";
-document.getElementById("mod").style.display="flex";
-if(tCache[key]){document.getElementById("mtaf").innerText=tCache[key];return;}
-try{
-const r=await fetch("ht"+"tps://api.alquran.cloud/v1/ayah/"+key+"/ar.muyassar");
-const j=await r.json();
-tCache[key]=(j&&j.data&&j.data.text)?j.data.text:"تعذر جلب التفسير.";
-document.getElementById("mtaf").innerText=tCache[key];
-}catch(e){document.getElementById("mtaf").innerText="يرجى التحقق من اتصال الإنترنت.";}
+function draw(arr){document.getElementById("list").innerHTML=arr.map(s=>`<div class="card" onclick="openS(${s.number},'${s.name}')"><b>${s.number}. ${s.name}</b><br><small style="opacity:.7">${s.numberOfAyahs} آية</small></div>`).join("");}
+function filter(){const v=document.getElementById("q").value.trim();draw(all.filter(s=>s.name.includes(v)||String(s.number)===v));}
+async function openS(id,name){
+  cur={id,name};
+  document.getElementById("home").style.display="none";
+  document.getElementById("reader").style.display="block";
+  document.getElementById("stitle").innerText=name;
+  document.getElementById("bism").style.display=(id===1||id===9)?"none":"block";
+  document.getElementById("ayahs").innerText="جاري تحميل الآيات...";
+  setAudio();
+  const r=await fetch(API+"/surah/"+id+"/quran-uthmani");
+  const j=await r.json();
+  document.getElementById("ayahs").innerHTML=j.data.ayahs.map(a=>{
+    let t=a.text;
+    if(id!==1&&a.numberInSurah===1)t=t.replace("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ","");
+    return `<span class="ayah" onclick="getTaf(${id},${a.numberInSurah})">${t} <span class="num">﴿${a.numberInSurah}﴾</span></span>`;
+  }).join(" ");
+  window.scrollTo(0,0);
 }
-function setAudio(){const k=document.getElementById("rec").value;document.getElementById("aud").src="ht"+"tps://"+k+String(cur).padStart(3,"0")+".mp3"}
-function fsize(d){fs=Math.max(1.2,Math.min(2.8,fs+d*0.1));document.querySelectorAll(".ayah").forEach(e=>e.style.fontSize=fs+"rem")}
-function toggleDark(){const d=document.body.classList.toggle("dark");localStorage.dark=d?"1":"0";document.getElementById("tbtn").innerText=d?"☀️ نهاري":"🌙 ليلي"}
-function saveBm(){localStorage.bm=cur;alert("تم حفظ العلامة عند سورة "+S[cur-1])}
-function chkBm(){if(localStorage.bm){document.getElementById("bm").style.display="flex";document.getElementById("bmt").innerText="📖 متابعة: سورة "+S[localStorage.bm-1]}}
-function resume(){if(localStorage.bm)openS(Number(localStorage.bm))}
-function home(){document.getElementById("aud").pause();document.getElementById("reader").style.display="none";document.getElementById("home").style.display="block";chkBm()}
-draw(all);chkBm();
+function setAudio(){if(!cur)return;document.getElementById("aud").src="https://"+document.getElementById("rec").value+String(cur.id).padStart(3,"0")+".mp3";}
+async function getTaf(s,a){
+  document.getElementById("taf").style.display="block";
+  document.getElementById("ttitle").innerText=`التفسير الميسر - آية ${a}`;
+  document.getElementById("tbody").innerText="جاري التحميل...";
+  const r=await fetch(API+`/ayah/${s}:${a}/ar.muyassar`);
+  const j=await r.json();
+  document.getElementById("tbody").innerText=j.data.text;
+}
+function saveBm(){if(!cur)return;localStorage.bm=JSON.stringify(cur);alert("تم حفظ العلامة عند "+cur.name);}
+function chkBm(){const b=localStorage.bm;if(b){const d=JSON.parse(b);document.getElementById("bm").style.display="flex";document.getElementById("bmt").innerText=d.name;}}
+function resume(){const d=JSON.parse(localStorage.bm);openS(d.id,d.name);}
+function home(){document.getElementById("aud").pause();document.getElementById("reader").style.display="none";document.getElementById("home").style.display="block";chkBm();}
+init();
 </script>
 </body>
 </html>
