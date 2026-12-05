@@ -33,21 +33,19 @@ select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b);back
     <div class="timer" id="countdown">--:--:--</div>
     <div id="hijriTxt" style="font-size:.9rem;opacity:.85"></div>
   </div>
-
   <div class="card">
     <b style="color:var(--s);display:block;margin-bottom:8px">🔊 إعدادات الأذان:</b>
     <select id="muezzin" onchange="changeAdhan()">
-      <option value="https://islamcan.com">أذان الحرم المكي الشريف</option>
-      <option value="https://islamcan.com">أذان المسجد النبوي الشريف</option>
-      <option value="https://islamcan.com">الشيخ مشاري راشد العفاسي</option>
+      <option value="0">أذان الحرم المكي الشريف</option>
+      <option value="1">أذان المسجد النبوي الشريف</option>
+      <option value="2">الشيخ مشاري راشد العفاسي</option>
     </select>
     <div class="row">
       <button class="btn" style="flex:1;background:#b45309" id="playBtn" onclick="togglePlay()">▶️ تجربة صوت الأذان</button>
       <button class="btn" style="flex:1;background:#4b5563" id="autoBtn" onclick="toggleAuto()">🔕 الأذان التلقائي: متوقف</button>
     </div>
-    <audio id="adhanAud" preload="none" src="https://islamcan.com"></audio>
+    <audio id="adhanAud" controls style="width:100%;height:38px;margin-top:10px"></audio>
   </div>
-
   <button class="btn" style="width:100%;margin-bottom:14px;background:var(--s)" onclick="getGPS()">📍 تحديث حسب موقعي الحالي (GPS)</button>
   <div id="plist"></div>
 </div>
@@ -57,10 +55,15 @@ const API=atob("aHR0cHM6Ly9hcGkuYWxhZGhhbi5jb20vdjE=");
 const names={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
 let times={},iv=null,autoAdhan=false,lastPlayed="";
 const aud=document.getElementById("adhanAud");
-
+const AZ=[
+  atob("aHR0cHM6Ly9kb3dubG9hZC50dnF1cmFuLmNvbS9kb3dubG9hZC9zZWxlY3Rpb25zL2F6YW4vQXphbl9NYWtrYWgubXAz"),
+  atob("aHR0cHM6Ly9kb3dubG9hZC50dnF1cmFuLmNvbS9kb3dubG9hZC9zZWxlY3Rpb25zL2F6YW4vQXphbl9NYWRpbmFoLm1wMw=="),
+  atob("aHR0cHM6Ly9kb3dubG9hZC50dnF1cmFuLmNvbS9kb3dubG9hZC9zZWxlY3Rpb25zL2F6YW4vTWlzaGFyeV9BbGFmYXN5X0F6YW4ubXAz")
+];
+aud.src=AZ[0];
 function changeAdhan(){
   const wasPlaying=!aud.paused;
-  aud.src=document.getElementById("muezzin").value;
+  aud.src=AZ[Number(document.getElementById("muezzin").value)];
   if(wasPlaying)aud.play();
 }
 function togglePlay(){
