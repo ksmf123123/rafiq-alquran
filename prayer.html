@@ -38,7 +38,7 @@ select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b);back
     <select id="muezzin" onchange="changeAdhan()">
       <option value="0">أذان الحرم المكي الشريف</option>
       <option value="1">أذان المسجد النبوي الشريف</option>
-      <option value="2">أذان الشيخ مشاري العفاسي</option>
+      <option value="2">تلاوة الفاتحة - مشاري العفاسي</option>
     </select>
     <div class="row">
       <button class="btn" style="flex:1;background:#b45309" id="playBtn" onclick="togglePlay()">▶️ تجربة صوت الأذان</button>
@@ -56,9 +56,9 @@ const names={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"ا
 let times={},iv=null,autoAdhan=false,lastPlayed="";
 const aud=document.getElementById("adhanAud");
 const AZ=[
-  atob("aHR0cHM6Ly9jZG4uaXNsYW1pYy5uZXR3b3JrL2F1ZGlvL2FkaGFuL2F6YW4xLm1wMw=="),
-  atob("aHR0cHM6Ly9jZG4uaXNsYW1pYy5uZXR3b3JrL2F1ZGlvL2FkaGFuL2F6YW4yLm1wMw=="),
-  atob("aHR0cHM6Ly9jZG4uaXNsYW1pYy5uZXR3b3JrL2F1ZGlvL2FkaGFuL2F6YW4zLm1wMw==")
+  atob("aHR0cHM6Ly9kb3dubG9hZC5xdXJhbmljYXVkaW8uY29tL2FkaGFuL2FkaGFuX21ha2thaC5tcDM="),
+  atob("aHR0cHM6Ly9kb3dubG9hZC5xdXJhbmljYXVkaW8uY29tL2FkaGFuL2FkaGFuX21hZGluYWgubXAz"),
+  atob("aHR0cHM6Ly9zZXJ2ZXI4Lm1wM3F1cmFuLm5ldC9hZnMvMDAxLm1wMw==")
 ];
 aud.src=AZ[0];
 function chime(){
