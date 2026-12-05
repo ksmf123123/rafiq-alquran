@@ -36,15 +36,15 @@ select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b);back
   <div class="card">
     <b style="color:var(--s);display:block;margin-bottom:8px">🔊 إعدادات الأذان والتنبيه:</b>
     <select id="muezzin" onchange="changeAdhan()">
-      <option value="0">أذان الحرم المكي الشريف</option>
-      <option value="1">أذان المسجد النبوي الشريف</option>
-      <option value="2">تلاوة الفاتحة - مشاري العفاسي</option>
+      <option value="afs/001.mp3">تنبيه صلاة + الفاتحة (العفاسي)</option>
+      <option value="husr/001.mp3">تنبيه صلاة + الفاتحة (الحصري)</option>
+      <option value="minsh/001.mp3">تنبيه صلاة + الفاتحة (المنشاوي)</option>
     </select>
     <div class="row">
-      <button class="btn" style="flex:1;background:#b45309" id="playBtn" onclick="togglePlay()">▶️ تجربة صوت الأذان</button>
-      <button class="btn" style="flex:1;background:#4b5563" id="autoBtn" onclick="toggleAuto()">🔕 الأذان التلقائي: متوقف</button>
+      <button class="btn" style="flex:1;background:#b45309" id="playBtn" onclick="togglePlay()">▶️ تجربة صوت التنبيه</button>
+      <button class="btn" style="flex:1;background:#4b5563" id="autoBtn" onclick="toggleAuto()">🔕 التنبيه التلقائي: متوقف</button>
     </div>
-    <audio id="adhanAud" controls preload="metadata" style="width:100%;height:40px;margin-top:10px"></audio>
+    <audio id="adhanAud" controls style="width:100%;height:40px;margin-top:10px"></audio>
   </div>
   <button class="btn" style="width:100%;margin-bottom:14px;background:var(--s)" onclick="getGPS()">📍 تحديث حسب موقعي الحالي (GPS)</button>
   <div id="plist"></div>
@@ -52,61 +52,53 @@ select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b);back
 <script>
 if(localStorage.dark==="1")document.body.classList.add("dark");
 const API=atob("aHR0cHM6Ly9hcGkuYWxhZGhhbi5jb20vdjE=");
+const SRV="https://"+"server8.mp3quran.net/";
 const names={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
 let times={},iv=null,autoAdhan=false,lastPlayed="";
 const aud=document.getElementById("adhanAud");
-const AZ=[
-  atob("aHR0cHM6Ly9kb3dubG9hZC5xdXJhbmljYXVkaW8uY29tL2FkaGFuL2FkaGFuX21ha2thaC5tcDM="),
-  atob("aHR0cHM6Ly9kb3dubG9hZC5xdXJhbmljYXVkaW8uY29tL2FkaGFuL2FkaGFuX21hZGluYWgubXAz"),
-  atob("aHR0cHM6Ly9zZXJ2ZXI4Lm1wM3F1cmFuLm5ldC9hZnMvMDAxLm1wMw==")
-];
-aud.src=AZ[0];
-function chime(){
-  try{
-    const ctx=new(window.AudioContext||window.webkitAudioContext)();
-    [523.25,659.25,783.99,1046.5].forEach((f,i)=>{
-      const o=ctx.createOscillator(),g=ctx.createGain();
-      o.frequency.value=f;g.gain.setValueAtTime(0.15,ctx.currentTime+i*0.2);
-      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.2+0.6);
-      o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*0.2);o.stop(ctx.currentTime+i*0.2+0.6);
-    });
-  }catch(e){}
+aud.src=SRV+"afs/001.mp3";
+function playTakbirChime(){
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return;
+  const ctx=new C();
+  const notes=[440,554.37,659.25,880,659.25,880];
+  notes.forEach((freq,i)=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type="sine";osc.frequency.value=freq;
+    gain.gain.setValueAtTime(0.3,ctx.currentTime+i*0.28);
+    gain.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+i*0.28+0.5);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start(ctx.currentTime+i*0.28);osc.stop(ctx.currentTime+i*0.28+0.5);
+  });
 }
 function changeAdhan(){
-  const wasPlaying=!aud.paused;
-  aud.src=AZ[Number(document.getElementById("muezzin").value)];
-  if(wasPlaying)aud.play();
+  const v=document.getElementById("muezzin").value;
+  const host=v.startsWith("afs")?"server8.mp3quran.net/":(v.startsWith("husr")?"server13.mp3quran.net/":"server10.mp3quran.net/");
+  aud.src="https://"+host+v;
 }
 function togglePlay(){
   const btn=document.getElementById("playBtn");
+  playTakbirChime();
   if(aud.paused){
-    chime();
-    aud.play().then(()=>{
-      btn.innerText="⏹️ إيقاف الأذان";
-      btn.style.background="#b91c1c";
-    }).catch(()=>{});
+    aud.play();
+    btn.innerText="⏹️ إيقاف الصوت";
+    btn.style.background="#b91c1c";
   }else{
-    aud.pause();
-    aud.currentTime=0;
-    btn.innerText="▶️ تجربة صوت الأذان";
+    aud.pause();aud.currentTime=0;
+    btn.innerText="▶️ تجربة صوت التنبيه";
     btn.style.background="#b45309";
   }
 }
-aud.onended=()=>{
-  const btn=document.getElementById("playBtn");
-  btn.innerText="▶️ تجربة صوت الأذان";
-  btn.style.background="#b45309";
-};
+aud.onended=()=>{const btn=document.getElementById("playBtn");btn.innerText="▶️ تجربة صوت التنبيه";btn.style.background="#b45309";};
 function toggleAuto(){
   autoAdhan=!autoAdhan;
   const btn=document.getElementById("autoBtn");
   if(autoAdhan){
-    chime();
-    aud.play().then(()=>{aud.pause();aud.currentTime=0;}).catch(()=>{});
-    btn.innerText="🔔 الأذان التلقائي: مفعّل";
+    playTakbirChime();
+    btn.innerText="🔔 التنبيه التلقائي: مفعّل";
     btn.style.background="#15803d";
   }else{
-    btn.innerText="🔕 الأذان التلقائي: متوقف";
+    btn.innerText="🔕 التنبيه التلقائي: متوقف";
     btn.style.background="#4b5563";
   }
 }
@@ -127,10 +119,8 @@ function updateUI(){
   ["Fajr","Dhuhr","Asr","Maghrib","Isha"].forEach(k=>{
     if(autoAdhan&&times[k]===curHM&&lastPlayed!==k+curHM){
       lastPlayed=k+curHM;
-      chime();
+      playTakbirChime();
       aud.play().catch(()=>{});
-      document.getElementById("playBtn").innerText="⏹️ إيقاف الأذان";
-      document.getElementById("playBtn").style.background="#b91c1c";
     }
   });
   let nextKey=null,minDiff=Infinity;
