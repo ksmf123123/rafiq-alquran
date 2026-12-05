@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اتجاه القبلة - رفيق القرآن</title>
+<style>
+:root{--p:#1b4332;--s:#2d6a4f;--g:#d4a373;--bg:#f8f9fa;--c:#fff;--t:#1f2937;--b:#e5e7eb}
+body.dark{--bg:#111827;--c:#1f2937;--t:#f3f4f6;--b:#374151}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:var(--bg);color:var(--t);padding-bottom:40px;text-align:center}
+header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:16px 20px;border-bottom:4px solid var(--g);display:flex;justify-content:space-between;align-items:center}
+.btn{background:var(--p);color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:bold;text-decoration:none;font-size:.95rem}
+.box{max-width:500px;margin:20px auto;padding:0 15px}
+.card{background:var(--c);padding:18px;border-radius:16px;margin-bottom:16px;border:1px solid var(--b)}
+.compass{width:260px;height:260px;border-radius:50%;border:6px solid var(--g);background:var(--c);margin:20px auto;position:relative;display:flex;justify-content:center;align-items:center;box-shadow:0 10px 25px rgba(0,0,0,.15);transition:border-color .3s}
+.compass.aligned{border-color:#16a34a;box-shadow:0 0 25px rgba(22,163,74,.5)}
+.dial{width:100%;height:100%;position:relative;transition:transform .1s linear}
+.n-mark{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-weight:bold;color:#dc2626}
+.needle{position:absolute;top:25px;left:50%;width:6px;height:105px;background:var(--s);transform-origin:bottom center;border-radius:6px}
+.kaaba{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:1.6rem}
+.center-dot{width:18px;height:18px;background:var(--g);border-radius:50%;z-index:2}
+.top-ptr{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:16px solid var(--p);margin:0 auto -8px}
+</style>
+</head>
+<body>
+<header>
+  <h2>🧭 اتجاه القبلة</h2>
+  <a href="./index.html" class="btn" style="background:rgba(255,255,255,.2)">→ المصحف</a>
+</header>
+<div class="box">
+  <div class="card">
+    <button class="btn" style="width:100%;background:var(--s);padding:12px" onclick="initQibla()">📍 تحديد موقعي وتفعيل البوصلة</button>
+    <p id="status" style="margin-top:10px;font-size:.95rem;opacity:.85">اضغط الزر أعلاه لتحديد اتجاه الكعبة المشرفة بدقة</p>
+  </div>
+  <div class="top-ptr"></div>
+  <div class="compass" id="ring">
+    <div class="dial" id="dial">
+      <span class="n-mark">N</span>
+      <div class="needle" id="needle"><span class="kaaba">🕋</span></div>
+    </div>
+    <div class="center-dot"></div>
+  </div>
+  <div class="card">
+    <b id="degTxt" style="font-size:1.2rem;color:var(--s)">زاوية القبلة: --°</b>
+    <p id="distTxt" style="margin-top:6px;font-size:.9rem;opacity:.8"></p>
+  </div>
+</div>
+<script>
+if(localStorage.dark==="1")document.body.classList.add("dark");
+let qiblaAngle=0,vibrated=false;
+function calcQibla(lat,lon){
+  const kLat=21.4225*Math.PI/180,kLon=39.8262*Math.PI/180;
+  const pLat=lat*Math.PI/180,pLon=lon*Math.PI/180;
+  const y=Math.sin(kLon-pLon);
+  const x=Math.cos(pLat)*Math.tan(kLat)-Math.sin(pLat)*Math.cos(kLon-pLon);
+  qiblaAngle=(Math.atan2(y,x)*180/Math.PI+360)%360;
+  document.getElementById("needle").style.transform=`translateX(-50%) rotate(${qiblaAngle}deg)`;
+  document.getElementById("degTxt").innerText=`زاوية القبلة: ${Math.round(qiblaAngle)}° من الشمال`;
+  const R=6371,dLat=kLat-pLat,dLon=kLon-pLon;
+  const a=Math.sin(dLat/2)**2+Math.cos(pLat)*Math.cos(kLat)*Math.sin(dLon/2)**2;
+  const dist=Math.round(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)));
+  document.getElementById("distTxt").innerText=`المسافة إلى مكة المكرمة: ${dist} كم`;
+}
+function handleOrientation(e){
+  let heading=e.webkitCompassHeading||(e.alpha!==null?360-e.alpha:null);
+  if(heading===null)return;
+  document.getElementById("dial").style.transform=`rotate(${-heading}deg)`;
+  const diff=Math.abs(((qiblaAngle-heading+540)%360)-180);
+  const ring=document.getElementById("ring");
+  if(diff<=5){
+    ring.classList.add("aligned");
+    document.getElementById("status").innerText="✅ أنت متجه نحو القبلة تماماً";
+    if(!vibrated&&navigator.vibrate){navigator.vibrate(100);vibrated=true;}
+  }else{
+    ring.classList.remove("aligned");
+    document.getElementById("status").innerText="أدر هاتفك حتى تتطابق الكعبة 🕋 مع المؤشر العلوي";
+    vibrated=false;
+  }
+}
+async function initQibla(){
+  document.getElementById("status").innerText="جاري تحديد الموقع...";
+  if(!navigator.geolocation){document.getElementById("status").innerText="المتصفح لا يدعم تحديد الموقع";return;}
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    calcQibla(pos.coords.latitude,pos.coords.longitude);
+    if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
+      const perm=await DeviceOrientationEvent.requestPermission();
+      if(perm==="granted")window.addEventListener("deviceorientation",handleOrientation,true);
+    }else{
+      window.addEventListener("deviceorientationabsolute",handleOrientation,true);
+      window.addEventListener("deviceorientation",handleOrientation,true);
+    }
+    document.getElementById("status").innerText="أدر هاتفك بشكل أفقي حتى تتطابق الكعبة 🕋 مع المؤشر العلوي";
+  },()=>{document.getElementById("status").innerText="يرجى تفعيل صلاحية الموقع (GPS) في المتصفح";},{enableHighAccuracy:true});
+}
+</script>
+</body>
+</html>
