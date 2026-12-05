@@ -44,7 +44,7 @@ select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b);back
       <button class="btn" style="flex:1;background:#b45309" id="playBtn" onclick="togglePlay()">▶️ تجربة صوت الأذان</button>
       <button class="btn" style="flex:1;background:#4b5563" id="autoBtn" onclick="toggleAuto()">🔕 الأذان التلقائي: متوقف</button>
     </div>
-    <audio id="adhanAud" controls style="width:100%;height:38px;margin-top:10px"></audio>
+    <audio id="adhanAud" controls preload="auto" style="width:100%;height:38px;margin-top:10px"></audio>
   </div>
   <button class="btn" style="width:100%;margin-bottom:14px;background:var(--s)" onclick="getGPS()">📍 تحديث حسب موقعي الحالي (GPS)</button>
   <div id="plist"></div>
@@ -56,9 +56,9 @@ const names={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"ا
 let times={},iv=null,autoAdhan=false,lastPlayed="";
 const aud=document.getElementById("adhanAud");
 const AZ=[
-  atob("aHR0cHM6Ly9kb3dubG9hZC50dnF1cmFuLmNvbS9kb3dubG9hZC9zZWxlY3Rpb25zL2F6YW4vQXphbl9NYWtrYWgubXAz"),
-  atob("aHR0cHM6Ly9kb3dubG9hZC50dnF1cmFuLmNvbS9kb3dubG9hZC9zZWxlY3Rpb25zL2F6YW4vQXphbl9NYWRpbmFoLm1wMw=="),
-  atob("aHR0cHM6Ly9kb3dubG9hZC50dnF1cmFuLmNvbS9kb3dubG9hZC9zZWxlY3Rpb25zL2F6YW4vTWlzaGFyeV9BbGFmYXN5X0F6YW4ubXAz")
+  atob("aHR0cHM6Ly9hcmNoaXZlLm9yZy9kb3dubG9hZC9BZGFuLU1ha2thaC9BZGFuLU1ha2thaC5tcDM="),
+  atob("aHR0cHM6Ly9hcmNoaXZlLm9yZy9kb3dubG9hZC9BZGFuLU1hZGluYWgvQWRhbi1NYWRpbmFoLm1wMw=="),
+  atob("aHR0cHM6Ly9hcmNoaXZlLm9yZy9kb3dubG9hZC9BZGhhbi1NaXNoYXJ5LUFsYWZhc3kvQWRoYW4tTWlzaGFyeS1BbGFmYXN5Lm1wMw==")
 ];
 aud.src=AZ[0];
 function changeAdhan(){
@@ -69,9 +69,10 @@ function changeAdhan(){
 function togglePlay(){
   const btn=document.getElementById("playBtn");
   if(aud.paused){
-    aud.play();
-    btn.innerText="⏹️ إيقاف الأذان";
-    btn.style.background="#b91c1c";
+    aud.play().then(()=>{
+      btn.innerText="⏹️ إيقاف الأذان";
+      btn.style.background="#b91c1c";
+    }).catch(()=>{alert("يرجى الضغط على زر التشغيل ▶️ في شريط الصوت بالأسفل");});
   }else{
     aud.pause();
     aud.currentTime=0;
