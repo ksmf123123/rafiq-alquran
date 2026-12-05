@@ -35,7 +35,7 @@ header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:1
 </div>
 <script>
 if(localStorage.dark==="1")document.body.classList.add("dark");
-const API=ap"+"https://aladhan.com";
+const API=atob("aHR0cHM6Ly9hcGkuYWxhZGhhbi5jb20vdjE=");
 const names={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
 let times={},iv=null;
 async function loadTimes(lat,lon,label){
