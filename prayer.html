@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مواقيت الصلاة - رفيق القرآن</title>
+<title>مواقيت الصلاة والأذان - رفيق القرآن</title>
 <style>
 :root{--p:#1b4332;--s:#2d6a4f;--g:#d4a373;--bg:#f8f9fa;--c:#fff;--t:#1f2937;--b:#e5e7eb}
 body.dark{--bg:#111827;--c:#1f2937;--t:#f3f4f6;--b:#374151}
@@ -12,15 +12,18 @@ body{background:var(--bg);color:var(--t);padding-bottom:40px}
 header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:16px 20px;border-bottom:4px solid var(--g);display:flex;justify-content:space-between;align-items:center}
 .btn{background:var(--p);color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:bold;text-decoration:none;font-size:.95rem}
 .box{max-width:600px;margin:20px auto;padding:0 15px}
-.hero{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:20px;border-radius:16px;text-align:center;margin-bottom:16px;border:2px solid var(--g)}
+.hero{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:20px;border-radius:16px;text-align:center;margin-bottom:14px;border:2px solid var(--g)}
 .timer{font-size:2.2rem;font-weight:bold;margin:8px 0;direction:ltr}
+.card{background:var(--c);padding:14px;border-radius:14px;margin-bottom:14px;border:1px solid var(--b)}
+select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--b);background:var(--bg);color:var(--t);font-size:.95rem;margin-bottom:10px}
+.row{display:flex;gap:8px}
 .prow{background:var(--c);padding:15px 18px;border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;border-right:4px solid var(--b);font-size:1.15rem}
 .prow.next{border-right-color:var(--g);background:rgba(212,163,115,.18);font-weight:bold}
 </style>
 </head>
 <body>
 <header>
-  <h2>🕌 مواقيت الصلاة</h2>
+  <h2>🕌 مواقيت الصلاة والأذان</h2>
   <a href="./index.html" class="btn" style="background:rgba(255,255,255,.2)">→ المصحف</a>
 </header>
 <div class="box">
@@ -30,6 +33,21 @@ header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:1
     <div class="timer" id="countdown">--:--:--</div>
     <div id="hijriTxt" style="font-size:.9rem;opacity:.85"></div>
   </div>
+
+  <div class="card">
+    <b style="color:var(--s);display:block;margin-bottom:8px">🔊 إعدادات الأذان:</b>
+    <select id="muezzin" onchange="changeAdhan()">
+      <option value="https://islamcan.com">أذان الحرم المكي الشريف</option>
+      <option value="https://islamcan.com">أذان المسجد النبوي الشريف</option>
+      <option value="https://islamcan.com">الشيخ مشاري راشد العفاسي</option>
+    </select>
+    <div class="row">
+      <button class="btn" style="flex:1;background:#b45309" id="playBtn" onclick="togglePlay()">▶️ تجربة صوت الأذان</button>
+      <button class="btn" style="flex:1;background:#4b5563" id="autoBtn" onclick="toggleAuto()">🔕 الأذان التلقائي: متوقف</button>
+    </div>
+    <audio id="adhanAud" preload="none" src="https://islamcan.com"></audio>
+  </div>
+
   <button class="btn" style="width:100%;margin-bottom:14px;background:var(--s)" onclick="getGPS()">📍 تحديث حسب موقعي الحالي (GPS)</button>
   <div id="plist"></div>
 </div>
@@ -37,7 +55,44 @@ header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:1
 if(localStorage.dark==="1")document.body.classList.add("dark");
 const API=atob("aHR0cHM6Ly9hcGkuYWxhZGhhbi5jb20vdjE=");
 const names={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
-let times={},iv=null;
+let times={},iv=null,autoAdhan=false,lastPlayed="";
+const aud=document.getElementById("adhanAud");
+
+function changeAdhan(){
+  const wasPlaying=!aud.paused;
+  aud.src=document.getElementById("muezzin").value;
+  if(wasPlaying)aud.play();
+}
+function togglePlay(){
+  const btn=document.getElementById("playBtn");
+  if(aud.paused){
+    aud.play();
+    btn.innerText="⏹️ إيقاف الأذان";
+    btn.style.background="#b91c1c";
+  }else{
+    aud.pause();
+    aud.currentTime=0;
+    btn.innerText="▶️ تجربة صوت الأذان";
+    btn.style.background="#b45309";
+  }
+}
+aud.onended=()=>{
+  const btn=document.getElementById("playBtn");
+  btn.innerText="▶️ تجربة صوت الأذان";
+  btn.style.background="#b45309";
+};
+function toggleAuto(){
+  autoAdhan=!autoAdhan;
+  const btn=document.getElementById("autoBtn");
+  if(autoAdhan){
+    aud.play().then(()=>{aud.pause();aud.currentTime=0;}).catch(()=>{});
+    btn.innerText="🔔 الأذان التلقائي: مفعّل";
+    btn.style.background="#15803d";
+  }else{
+    btn.innerText="🔕 الأذان التلقائي: متوقف";
+    btn.style.background="#4b5563";
+  }
+}
 async function loadTimes(lat,lon,label){
   document.getElementById("locTxt").innerText="📍 "+label;
   const r=await fetch(`${API}/timings?latitude=${lat}&longitude=${lon}&method=8`);
@@ -51,6 +106,15 @@ async function loadTimes(lat,lon,label){
 }
 function updateUI(){
   const now=new Date(),keys=["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"];
+  const curHM=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  ["Fajr","Dhuhr","Asr","Maghrib","Isha"].forEach(k=>{
+    if(autoAdhan&&times[k]===curHM&&lastPlayed!==k+curHM){
+      lastPlayed=k+curHM;
+      aud.play();
+      document.getElementById("playBtn").innerText="⏹️ إيقاف الأذان";
+      document.getElementById("playBtn").style.background="#b91c1c";
+    }
+  });
   let nextKey=null,minDiff=Infinity;
   keys.forEach(k=>{
     const [hh,mm]=times[k].split(":").map(Number);
